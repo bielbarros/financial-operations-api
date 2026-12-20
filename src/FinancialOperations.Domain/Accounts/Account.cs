@@ -17,6 +17,12 @@ public sealed class Account
     public DateTimeOffset OpenedAt { get; }
     public IReadOnlyList<LedgerEntry> Entries => _entries;
 
+    #pragma warning disable CS8618
+    private Account()
+    {
+    }
+    #pragma warning restore CS8618
+
     public Account(Customer customer, AccountNumber number, Currency currency, DateTimeOffset openedAt)
     {
         if (customer is null)

@@ -12,6 +12,12 @@ public sealed class LedgerEntry
     public DateTimeOffset OccurredAt { get; }
     public string Description { get; }
 
+    #pragma warning disable CS8618
+    private LedgerEntry()
+    {
+    }
+    #pragma warning restore CS8618
+
     internal LedgerEntry(Money amount, EntryDirection direction, DateTimeOffset occurredAt, string description)
     {
         if (amount.Amount == 0)

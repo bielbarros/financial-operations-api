@@ -10,6 +10,13 @@ public sealed class Customer
     public string Email { get; }
     public CustomerStatus Status { get; private set; }
 
+    #pragma warning disable CS8618
+    private Customer()
+    {
+        
+    }
+    #pragma warning restore CS8618
+
     public Customer(string name, Document document, string email)
     {
         Name = NormalizeName(name);
