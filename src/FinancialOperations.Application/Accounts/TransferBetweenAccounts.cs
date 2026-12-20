@@ -47,9 +47,15 @@ public sealed class TransferBetweenAccounts
             throw new AccountNotFoundException(command.DestinationAccountId);
         }
 
-        var money = new Money(command.Amount, command.Currency);
-        var debit = source.Debit(money, command.OccurredAt, command.Description);
-        var credit = destination.Credit(money, command.OccurredAt, command.Description);
+        var debit = source.Debit(
+            new Money(command.Amount, command.Currency),
+            command.OccurredAt,
+            command.Description);
+
+        var credit = destination.Credit(
+            new Money(command.Amount, command.Currency),
+            command.OccurredAt,
+            command.Description);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -60,6 +66,6 @@ public sealed class TransferBetweenAccounts
             credit.Id,
             source.Balance.Amount,
             destination.Balance.Amount,
-            money.Currency);
+            command.Currency);
     }
 }
