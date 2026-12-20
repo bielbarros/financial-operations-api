@@ -1,14 +1,29 @@
+using FinancialOperations.Application.Accounts;
+using FinancialOperations.Application.Customers;
+using FinancialOperations.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+var connectionString = builder.Configuration.GetConnectionString("FinancialOperations");
+
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException("Connection string 'FinancialOperations' was not found.");
+}
+
+builder.Services.AddInfrastructure(connectionString);
+builder.Services.AddScoped<RegisterCustomer>();
+builder.Services.AddScoped<OpenAccount>();
+builder.Services.AddScoped<CreditAccount>();
+builder.Services.AddScoped<DebitAccount>();
+builder.Services.AddScoped<TransferBetweenAccounts>();
+builder.Services.AddScoped<GetAccountStatement>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
