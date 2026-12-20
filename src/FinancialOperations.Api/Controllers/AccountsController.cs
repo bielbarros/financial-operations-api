@@ -1,4 +1,5 @@
 using FinancialOperations.Application.Accounts;
+using FinancialOperations.Domain.Ledger;
 using FinancialOperations.Domain.Shared;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,15 +18,18 @@ public sealed class AccountsController : ControllerBase
     private readonly OpenAccount _openAccount;
     private readonly CreditAccount _creditAccount;
     private readonly DebitAccount _debitAccount;
+    private readonly GetAccountStatement _getAccountStatement;
 
     public AccountsController(
         OpenAccount openAccount,
         CreditAccount creditAccount,
-        DebitAccount debitAccount)
+        DebitAccount debitAccount,
+        GetAccountStatement getAccountStatement)
     {
         _openAccount = openAccount;
         _creditAccount = creditAccount;
         _debitAccount = debitAccount;
+        _getAccountStatement = getAccountStatement;
     }
 
     [HttpPost]
@@ -73,6 +77,21 @@ public sealed class AccountsController : ControllerBase
             request.Description);
 
         var result = await _debitAccount.ExecuteAsync(command, cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpGet("{id:guid}/statement")]
+    public async Task<ActionResult<AccountStatement>> Statement(
+        Guid id,
+        CancellationToken cancellationToken,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        [FromQuery] DateTimeOffset? from = null,
+        [FromQuery] DateTimeOffset? to = null,
+        [FromQuery] EntryDirection? direction = null)
+    {
+        var query = new StatementQuery(id, page, pageSize, from, to, direction);
+        var result = await _getAccountStatement.ExecuteAsync(query, cancellationToken);
         return Ok(result);
     }
 }
