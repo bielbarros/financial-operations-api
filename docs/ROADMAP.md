@@ -18,19 +18,11 @@ Cada documento em `docs/` tem duas versões, nascidas juntas. O nome em portugu�
 | --- | --- |
 | [ROADMAP.md](ROADMAP.md) | [ROADMAP.en.md](ROADMAP.en.md) |
 | [02-esqueleto-da-solution.md](02-esqueleto-da-solution.md) | [02-esqueleto-da-solution.en.md](02-esqueleto-da-solution.en.md) |
+| [03-domain.md](03-domain.md) | [03-domain.en.md](03-domain.en.md) |
+| [04-application.md](04-application.md) | [04-application.en.md](04-application.en.md) |
+| [05-persistence.md](05-persistence.md) | [05-persistence.en.md](05-persistence.en.md) |
 
 Na raiz, o GitHub abre o `README.md` em inglês. O par em português é o [README.pt-BR.md](../README.pt-BR.md).
-
----
-
-## Como vamos trabalhar
-
-1. Uma parte por vez.
-2. Você lê o objetivo e o "o que precisa ficar claro".
-3. Você explica com as suas palavras (pode ser curto).
-4. Só então a próxima parte é implementada.
-
-Cada parte termina com um critério de pronto: algo que existe no disco ou uma frase que você consegue dizer sem olhar o texto.
 
 ---
 
@@ -165,12 +157,6 @@ Identificadores: `Guid`. Saldo inicial na abertura: zero. Número da conta: gera
 
 Nesta parte não há `.sln`, classe, tabela, Docker nem endpoint. O desenho acima é o contrato das partes 3 a 8.
 
-### Ficou claro quando você consegue dizer
-
-- Uma **Conta** é a raiz que protege saldo e lançamentos.
-- Uma **transferência** são dois lançamentos que só valem se os dois forem gravados.
-- O **SQL Server aparece na parte 5**, quando o Domain já existir em C#.
-
 ---
 
 ## Parte 2 — Esqueleto da solution (concluída)
@@ -183,9 +169,11 @@ Registro do que ficou no disco, com os comandos e o grafo de referências: [02-e
 
 ---
 
-## Parte 3 — Domain
+## Parte 3 — Domain (concluída)
 
 Objetivo: traduzir a parte 1 para C#, ainda sem banco.
+
+Registro: [03-domain.md](03-domain.md) · [English](03-domain.en.md). A regra do débito está no `if` de `Account.Debit`, que lança `InsufficientBalanceException` quando o valor passa do saldo.
 
 Entram, nesta ordem:
 
@@ -201,9 +189,11 @@ Pronto quando: um teste de unidade (pode esperar a parte 11 se você preferir ve
 
 ---
 
-## Parte 4 — Application
+## Parte 4 — Application (concluída)
 
 Objetivo: casos de uso que a API vai chamar. Um caso de uso por operação, com entrada e saída explícitas.
+
+Registro: [04-application.md](04-application.md) · [English](04-application.en.md). Os seis casos de uso da primeira leva existem. A Api ainda não os chama.
 
 Primeira leva, só o fluxo feliz desenhado:
 
@@ -220,9 +210,11 @@ Pronto quando: cada caso de uso cabe numa frase ("dado um cliente ativo e um val
 
 ---
 
-## Parte 5 — Infrastructure e banco
+## Parte 5 — Infrastructure e banco (concluída)
 
 Objetivo: persistir o Domain. Aqui sim nascem SQL Server, EF Core e migrations.
+
+Registro: [05-persistence.md](05-persistence.md) · [English](05-persistence.en.md). A migration `InitialCreate` foi aplicada no banco `FinancialOperations` em `localhost`. As tabelas são `Customers`, `Accounts` e `LedgerEntries`.
 
 - Mapeamento das entidades para tabelas (configuração do EF, sem atributo de banco espalhado no Domain).
 - `DbContext` e repositórios.
@@ -331,8 +323,11 @@ Pronto quando: outra pessoa segue o README e conclui uma transferência.
 - Dinheiro: `decimal`
 - Lançamento imutável; estorno futuro é lançamento novo
 - Saldo vive na conta e muda só dentro de `Credit` e `Debit`
+- Número da conta: texto com 8 dígitos
+- Documento: CPF com 11 dígitos e dígito verificador
+- SQL Server local em `localhost`, banco `FinancialOperations`, login do Windows
 
-Decisões que ficam para a parte em que forem usadas: nomes exatos das rotas, formato do número da conta, provedor de log, e se o SQL Server local será instalação ou container. O container entra de qualquer forma na parte 12; na parte 5 usamos o que estiver mais simples na sua máquina.
+Decisões que ficam para a parte em que forem usadas: nomes exatos das rotas e provedor de log. O container entra na parte 12. A connection string da factory do `dotnet ef` é só para gerar e aplicar migration. A Api lê a string da configuração na parte 6.
 
 ---
 
@@ -343,4 +338,7 @@ Repositório: https://github.com/bielbarros/financial-operations-api
 - [x] Parte 1 escrita neste arquivo
 - [x] Parte 1 confirmada por você
 - [x] Parte 2 — esqueleto da solution ([registro](02-esqueleto-da-solution.md))
-- [ ] Partes 3 a 12
+- [x] Parte 3 — domínio ([registro](03-domain.md))
+- [x] Parte 4 — application ([registro](04-application.md))
+- [x] Parte 5 — persistência ([registro](05-persistence.md))
+- [ ] Partes 6 a 12
