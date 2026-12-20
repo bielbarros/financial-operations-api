@@ -8,17 +8,24 @@ public sealed record OpenAccountRequest(Guid CustomerId, Currency Currency);
 
 public sealed record CreditAccountRequest(decimal Amount, Currency Currency, string Description);
 
+public sealed record DebitAccountRequest(decimal Amount, Currency Currency, string Description);
+
 [ApiController]
 [Route("api/accounts")]
 public sealed class AccountsController : ControllerBase
 {
     private readonly OpenAccount _openAccount;
     private readonly CreditAccount _creditAccount;
+    private readonly DebitAccount _debitAccount;
 
-    public AccountsController(OpenAccount openAccount, CreditAccount creditAccount)
+    public AccountsController(
+        OpenAccount openAccount,
+        CreditAccount creditAccount,
+        DebitAccount debitAccount)
     {
         _openAccount = openAccount;
         _creditAccount = creditAccount;
+        _debitAccount = debitAccount;
     }
 
     [HttpPost]
@@ -49,6 +56,23 @@ public sealed class AccountsController : ControllerBase
             request.Description);
 
         var result = await _creditAccount.ExecuteAsync(command, cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpPost("{id:guid}/debits")]
+    public async Task<ActionResult<AccountDebited>> Debit(
+        Guid id,
+        DebitAccountRequest request,
+        CancellationToken cancellationToken)
+    {
+        var command = new DebitAccountCommand(
+            id,
+            request.Amount,
+            request.Currency,
+            DateTimeOffset.UtcNow,
+            request.Description);
+
+        var result = await _debitAccount.ExecuteAsync(command, cancellationToken);
         return Ok(result);
     }
 }
