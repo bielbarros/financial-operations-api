@@ -1,3 +1,4 @@
+using FinancialOperations.Api.Errors;
 using FinancialOperations.Application.Accounts;
 using FinancialOperations.Application.Customers;
 using FinancialOperations.Infrastructure;
@@ -6,6 +7,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 var connectionString = builder.Configuration.GetConnectionString("FinancialOperations");
 
@@ -23,6 +26,8 @@ builder.Services.AddScoped<TransferBetweenAccounts>();
 builder.Services.AddScoped<GetAccountStatement>();
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
