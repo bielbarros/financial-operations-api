@@ -2,6 +2,8 @@ using FinancialOperations.Api.Errors;
 using FinancialOperations.Application.Accounts;
 using FinancialOperations.Application.Customers;
 using FinancialOperations.Infrastructure;
+using FinancialOperations.Api.Validation;
+using FluentValidation;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +11,7 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddProblemDetails();
+builder.Services.AddValidatorsFromAssemblyContaining<RegisterCustomerCommandValidator>();
 
 var connectionString = builder.Configuration.GetConnectionString("FinancialOperations");
 
