@@ -1,6 +1,8 @@
+using FinancialOperations.Api.Errors;
 using FinancialOperations.Application.Accounts;
 using FinancialOperations.Domain.Ledger;
 using FinancialOperations.Domain.Shared;
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FinancialOperations.Api.Controllers;
@@ -19,17 +21,29 @@ public sealed class AccountsController : ControllerBase
     private readonly CreditAccount _creditAccount;
     private readonly DebitAccount _debitAccount;
     private readonly GetAccountStatement _getAccountStatement;
+    private readonly IValidator<OpenAccountRequest> _openAccountValidator;
+    private readonly IValidator<CreditAccountRequest> _creditAccountValidator;
+    private readonly IValidator<DebitAccountRequest> _debitAccountValidator;
+    private readonly IValidator<StatementQuery> _statementQueryValidator;
 
     public AccountsController(
         OpenAccount openAccount,
         CreditAccount creditAccount,
         DebitAccount debitAccount,
-        GetAccountStatement getAccountStatement)
+        GetAccountStatement getAccountStatement,
+        IValidator<OpenAccountRequest> openAccountValidator,
+        IValidator<CreditAccountRequest> creditAccountValidator,
+        IValidator<DebitAccountRequest> debitAccountValidator,
+        IValidator<StatementQuery> statementQueryValidator)
     {
         _openAccount = openAccount;
         _creditAccount = creditAccount;
         _debitAccount = debitAccount;
         _getAccountStatement = getAccountStatement;
+        _openAccountValidator = openAccountValidator;
+        _creditAccountValidator = creditAccountValidator;
+        _debitAccountValidator = debitAccountValidator;
+        _statementQueryValidator = statementQueryValidator;
     }
 
     [HttpPost]
@@ -37,6 +51,15 @@ public sealed class AccountsController : ControllerBase
         OpenAccountRequest request,
         CancellationToken cancellationToken)
     {
+        var validation = await _openAccountValidator.ValidateAsync(request, cancellationToken);
+
+        if (!validation.IsValid)
+        {
+            return BadRequest(new ApiError(
+                StatusCodes.Status400BadRequest,
+                validation.Errors[0].ErrorMessage));
+        }
+
         var command = new OpenAccountCommand(
             request.CustomerId,
             request.Currency,
@@ -52,6 +75,15 @@ public sealed class AccountsController : ControllerBase
         CreditAccountRequest request,
         CancellationToken cancellationToken)
     {
+        var validation = await _creditAccountValidator.ValidateAsync(request, cancellationToken);
+
+        if (!validation.IsValid)
+        {
+            return BadRequest(new ApiError(
+                StatusCodes.Status400BadRequest,
+                validation.Errors[0].ErrorMessage));
+        }
+
         var command = new CreditAccountCommand(
             id,
             request.Amount,
@@ -69,6 +101,15 @@ public sealed class AccountsController : ControllerBase
         DebitAccountRequest request,
         CancellationToken cancellationToken)
     {
+        var validation = await _debitAccountValidator.ValidateAsync(request, cancellationToken);
+
+        if (!validation.IsValid)
+        {
+            return BadRequest(new ApiError(
+                StatusCodes.Status400BadRequest,
+                validation.Errors[0].ErrorMessage));
+        }
+
         var command = new DebitAccountCommand(
             id,
             request.Amount,
@@ -91,6 +132,15 @@ public sealed class AccountsController : ControllerBase
         [FromQuery] EntryDirection? direction = null)
     {
         var query = new StatementQuery(id, page, pageSize, from, to, direction);
+        var validation = await _statementQueryValidator.ValidateAsync(query, cancellationToken);
+
+        if (!validation.IsValid)
+        {
+            return BadRequest(new ApiError(
+                StatusCodes.Status400BadRequest,
+                validation.Errors[0].ErrorMessage));
+        }
+
         var result = await _getAccountStatement.ExecuteAsync(query, cancellationToken);
         return Ok(result);
     }
