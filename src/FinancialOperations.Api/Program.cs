@@ -4,6 +4,7 @@ using FinancialOperations.Application.Customers;
 using FinancialOperations.Infrastructure;
 using FinancialOperations.Api.Validation;
 using FluentValidation;
+using FinancialOperations.Api.Logging;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +32,7 @@ builder.Services.AddScoped<GetAccountStatement>();
 var app = builder.Build();
 
 app.UseExceptionHandler();
+app.UseMiddleware<RequestLoggingMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
