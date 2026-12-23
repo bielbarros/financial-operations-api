@@ -1,10 +1,10 @@
 using FinancialOperations.Api.Errors;
+using FinancialOperations.Api.Logging;
+using FinancialOperations.Api.Validation;
 using FinancialOperations.Application.Accounts;
 using FinancialOperations.Application.Customers;
 using FinancialOperations.Infrastructure;
-using FinancialOperations.Api.Validation;
 using FluentValidation;
-using FinancialOperations.Api.Logging;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,6 +37,10 @@ app.UseMiddleware<RequestLoggingMiddleware>();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "Financial Operations API");
+    });
 }
 
 app.UseHttpsRedirection();
