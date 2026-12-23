@@ -47,25 +47,28 @@ public sealed class TransferBetweenAccounts
             throw new AccountNotFoundException(command.DestinationAccountId);
         }
 
-        var debit = source.Debit(
-            new Money(command.Amount, command.Currency),
-            command.OccurredAt,
-            command.Description);
+        return await _unitOfWork.ExecuteInTransactionAsync(async ct =>
+        {
+            var debit = source.Debit(
+                new Money(command.Amount, command.Currency),
+                command.OccurredAt,
+                command.Description);
 
-        var credit = destination.Credit(
-            new Money(command.Amount, command.Currency),
-            command.OccurredAt,
-            command.Description);
+            var credit = destination.Credit(
+                new Money(command.Amount, command.Currency),
+                command.OccurredAt,
+                command.Description);
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _unitOfWork.SaveChangesAsync(ct);
 
-        return new TransferCompleted(
-            source.Id,
-            destination.Id,
-            debit.Id,
-            credit.Id,
-            source.Balance.Amount,
-            destination.Balance.Amount,
-            command.Currency);
+            return new TransferCompleted(
+                source.Id,
+                destination.Id,
+                debit.Id,
+                credit.Id,
+                source.Balance.Amount,
+                destination.Balance.Amount,
+                command.Currency);
+        }, cancellationToken);
     }
 }
